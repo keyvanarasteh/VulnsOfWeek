@@ -128,7 +128,91 @@ Etki **yalnızca IPv6** içindir. IPv4 trafiği ve IPv6'sı kapalı sistemler bu
 
 3. **Kontrol et:** [`kontrol.sh`](kontrol.sh) bu makinedeki durumu salt okunur şekilde gösterir.
 
-> **Bu makine:** Kali çekirdeği `7.0.12+kali-amd64`. 7.0 dalı yukarıdaki düzeltme listesinde yok. Kontrol anında **global IPv6 adresi yoktu**; bu durumda internetten bu yolla saldırı beklenmez, IPv6 veren bir ağda durum değişir. Kali'nin yamayı geri taşıyıp taşımadığını `apt changelog` ile kontrol edin ya da güncel bir çekirdeğe geçin.
+> **Kali kullanıyorsanız:** Depodaki sürüm numarasını yukarıdaki listeyle karşılaştırın (`apt-cache policy linux-image-amd64`). Listede olmayan bir dal için yamanın geri taşındığını değişiklik notlarından doğrulamadan "güncel" saymayın.
+
+## Yama geldi mi? (4 Aralık 2026)
+
+| Nerede | Durum |
+|:--|:--|
+| kernel.org | ✅ Düzeltme yayımlandı (sürümler aşağıdaki tabloda) |
+| Debian testing / unstable | ✅ `7.3.6-1` ve sonrası |
+| Debian 12 / 13 (kararlı) | ❌ Takipçide açık görünüyor |
+| RHEL 8 | ✅ `RHSA-2026:107608` |
+| Ubuntu | ⏳ İkincil kaynaklara göre desteklenen çekirdeklerde henüz yayımlanmamış |
+| Kali (rolling) | ❌ Düzeltmeli bir sürüm doğrulanamadı (görünen en yeni `7.2.15`) |
+
+Bu durum hızla değişir: [Debian takipçisi](https://security-tracker.debian.org/tracker/CVE-2026-139281) · [Ubuntu](https://ubuntu.com/security/CVE-2026-139281)
+
+## IPv6 kapım var mı?
+
+**1. İnternete açık IPv6 adresi ve çıkışı var mı?**
+```bash
+ip -6 addr show scope global        # boşsa global adres yok
+ip -6 route show default            # boşsa IPv6 çıkışı yok
+ping -6 -c1 2606:4700:4700::1111    # "Network is unreachable" → IPv6 interneti yok
+```
+Tarayıcıdan: [test-ipv6.com](https://test-ipv6.com). `fe80::` ile başlayan adres yalnızca yerel ağ içindir, ama aynı Wi-Fi'daki cihazlar size onunla ulaşabilir.
+
+**2. IPv6'da hangi servisler dinliyor?**
+```bash
+sudo ss -6 -tulpn     # [::] veya * : tüm arayüzler · [::1] : yalnızca bu makine
+```
+
+**3. Firewall ne diyor?**
+```bash
+sudo nft list ruleset
+sudo ip6tables -S
+```
+IPv6 için hiç engelleme kuralı yoksa dinleyen portlar zaten açıktır; atlatılacak bir kural da yoktur.
+
+**4. Dışarıdan doğrula** (yalnızca kendi veya izinli olduğunuz cihazlarda):
+```bash
+nmap -6 -sT -p 22,80,445,5432 fe80::HEDEF_ADRES%eth0   # %eth0: taramayı yapanın arayüzü
+```
+
+## Yerel ağdan (LAN) risk
+
+Global IPv6 adresi olmasa da `fe80::` (link-local) adresiyle **aynı ağ bölümündeki** cihazlar size ulaşabilir (ağ, cihazlar arası erişimi engellemiyorsa). "İnternetten yol yok" demek "risk yok" demek değildir. Aynı servisler çoğu zaman IPv4'te de açıktır.
+
+## UFW kapalıysa bu açık beni etkiler mi?
+
+Bu açık bir **kuralı atlatır**. Gelen trafiği engelleyen bir kural yoksa atlatılacak bir şey de yoktur: **portlar zaten doğrudan açıktır.** Bu daha güvenli değil, daha açık bir durumdur. (Docker gibi araçların kendi kuralları olabilir: `sudo nft list ruleset` ile bakın.)
+
+## Yama yokken nasıl korunurum?
+
+**1. Kullanmadığın servisi durdur** (kapalı porta hiçbir bypass ulaşamaz):
+```bash
+sudo ss -tulpn
+sudo systemctl disable --now SERVIS_ADI
+```
+
+**2. Docker portlarını yalnızca bu makineye aç.** Docker'ın yayımladığı portlar UFW kurallarını atlar. `docker-compose.yml` içinde:
+```yaml
+ports:
+  - "127.0.0.1:5432:5432"   # "5432:5432" tüm arayüzlere açar
+```
+```bash
+docker compose up -d        # konteyneri yeni ayarla yeniden oluşturur
+```
+
+**3. Ağ arayüzünde IPv6'yı kapat** (bu CVE'nin yolunu o arayüzde kapatır):
+```bash
+nmcli connection show --active
+nmcli connection modify "BAGLANTI_ADI" ipv6.method disabled
+nmcli connection up "BAGLANTI_ADI"      # bağlantı kısa süre kopar
+# geri almak: ipv6.method auto
+```
+Bu ayar bağlantı profiline özeldir: başka bir ağa bağlanınca o profil için de yapılmalıdır.
+
+**4. UFW'yi aç** (IPv4 ve kalan arayüzler için):
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+# uzaktan SSH ile bağlıysan ÖNCE izin ver:  sudo ufw allow from GUVENILEN_IP to any port 22 proto tcp
+sudo ufw enable
+sudo ufw status verbose
+```
+UFW de bağlantı takibi kullanır; yamasız çekirdekte **IPv6 açık kalırsa** kuralları bu açıkla atlatılabilir. Bu yüzden 3. adımla birlikte uygulayın.
 
 ## Kaynaklar
 

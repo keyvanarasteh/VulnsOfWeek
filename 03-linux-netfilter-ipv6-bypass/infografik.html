@@ -59,6 +59,10 @@ addEventListener("DOMContentLoaded",()=>{const p=$("#pause");const draw=()=>p.te
 <svg id="v5" viewBox="0 0 900 170" role="img" aria-label="Paket firewall'u geçiyor, servisin kendi koruması sonucu belirliyor"></svg><div class="say" id="t5" aria-live="polite"></div>
 <p class="sub" style="margin:14px 0 0">Kod çalıştırma, root veya konteynerden kaçış yok. Gerekenler: yamasız çekirdek + global IPv6 + conntrack kuralları + yalnızca firewall'a güvenen servis. Kaynaklarda yalnız UDP örneği var.</p></section>
 <section><h2><i>3</i>Kim etkilenir?</h2><p class="sub">Belirleyici olan: Linux'un Netfilter'ı + IPv6.</p><div class="grid" id="who"></div></section>
+<section><h2><i>?</i>IPv6 kapım var mı?</h2><p class="sub">Üç soru, sırayla.</p><div class="grid">
+<div class="tile"><b>Adres ve çıkış</b><span class="mono">ip -6 addr show scope global</span><span class="mono">ip -6 route show default</span><span>İkisi de boşsa IPv6 interneti yok.</span></div>
+<div class="tile"><b>Dinleyen servis</b><span class="mono">sudo ss -6 -tulpn</span><span>[::] herkese, [::1] yalnız bu makineye.</span></div>
+<div class="tile"><b>Firewall</b><span class="mono">sudo nft list ruleset</span><span>Kural yoksa port zaten açık.</span></div></div></section>
 <section><h2><i>4</i>Çözüm: üç adım</h2><div class="grid">
 <div class="tile"><b>1 · Güncelle</b><span class="mono">apt full-upgrade</span><span>5.10.275 · 5.15.226 · 6.1.193 · 6.6.163 · 6.12.119 · 6.18.65 · 7.3.6 · 7.4-rc1</span></div>
 <div class="tile"><b>2 · Yeniden başlat</b><span>Yeni çekirdek ancak açılışta devreye girer.</span></div>

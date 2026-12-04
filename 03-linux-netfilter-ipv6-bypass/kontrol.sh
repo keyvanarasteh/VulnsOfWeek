@@ -32,6 +32,17 @@ else
 fi
 
 echo
+if [[ -n "$(ip -6 route show default 2>/dev/null)" ]]; then
+  echo "IPv6 varsayılan rota: var"
+else
+  echo "IPv6 varsayılan rota: yok (IPv6 ile internete çıkış yok)"
+fi
+
+echo
+echo "Tüm arayüzlerde IPv6 dinleyen portlar (program adları için sudo ile çalıştırın):"
+ss -6 -tulnH 2>/dev/null | awk '$5 ~ /^(\*|\[::\]):/{n=split($5,a,":"); print "  " $1 "/" a[n]}' | sort -u
+
+echo
 echo "Yüklü ilgili modüller:"
 lsmod 2>/dev/null | awk '$1 ~ /^(nf_defrag_ipv6|nf_conntrack|nf_tables|ip6_tables)$/{print "  " $1}'
 grep -qw nf_defrag_ipv6 /proc/modules 2>/dev/null \
