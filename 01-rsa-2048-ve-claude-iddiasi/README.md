@@ -1,5 +1,9 @@
 # 01 · RSA-2048 kırıldı mı? Claude iddiası
 
+**▶ [Hareketli infografik](infografik.html)** (GitHub kodu gösterir; repoyu indirip tarayıcıda açın)
+
+![01 infografik önizlemesi](../docs/media/01.png)
+
 > **Kısa cevap:** Hayır. 4 Aralık 2026 itibarıyla hiçbir RSA-2048 anahtarı çarpanlarına ayrılmadı. Anthropic'in 30 Kasım 2026'da yayımladığı çalışma **RSA ile ilgili değil**; kuantum sonrası (post-quantum) şifrelerin dayandığı **yapılı kafesler (structured lattices)** üzerine teorik bir saldırı.
 
 Basitten zora dört seviye:

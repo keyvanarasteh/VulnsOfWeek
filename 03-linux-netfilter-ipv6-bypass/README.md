@@ -1,5 +1,9 @@
 # 03 · Linux Netfilter IPv6 firewall atlatma (CVE-2026-139281)
 
+**▶ [Hareketli infografik](infografik.html)** (GitHub kodu gösterir; repoyu indirip tarayıcıda açın)
+
+![03 infografik önizlemesi](../docs/media/03.png)
+
 > **Kısa cevap:** Linux çekirdeğinin bağlantı takibindeki (conntrack) IPv6 parça birleştirme kodunda 21 yıllık bir hata. Uzaktaki bir saldırgan, özel hazırlanmış IPv6 parçalarıyla **durum tabanlı (stateful) IPv6 firewall kurallarını atlatabiliyor**. CVSS 3.1: **9.1 (Kritik)**. **pfSense etkilenmez**, çünkü Linux değil FreeBSD üzerinde çalışır ve Netfilter değil **pf** kullanır. Çözüm: çekirdeği güncelle ve yeniden başlat.
 
 ---
@@ -16,6 +20,27 @@
 | **Takvim** | Yama listeye 22 Ağustos'ta gönderildi → 1 Kasım 7.4-rc1'e girdi → CVE 30 Kasım 2026'da yayımlandı → Red Hat RHSA-2026:107608 (3 Aralık) |
 
 **Benzetme:** Kapıdaki güvenlik görevlisi (conntrack) zarfın üstünde "Muhasebe" yazdığını görüyor ve içeri alıyor. Ama zarf içeride açılınca "Sunucu Odası"na gidiyor. Görevli ile postacı aynı zarfı farklı okuyor.
+
+### Sunucu ele geçiriliyor mu?
+
+**Hayır.** Bu açık yalnızca **firewall kuralını atlatır**: kod çalıştırma, root olma ya da konteynerden kaçış yok. "Linux sunucuları etkilenebilir" denmesinin sebebi, sunucunun kendi firewall'unun (`ufw`, `firewalld`, `nftables`) da Netfilter kullanmasıdır.
+
+| Durum | Sonuç |
+|:--|:--|
+| Servis **parolasız** ve yalnızca firewall ile korunuyor | Saldırgan ulaşabilirse veriyi okuyabilir veya değiştirebilir. Asıl tehlike bu. |
+| Serviste **kimlik doğrulama** var | Porta ulaşsa da parolayı bilmesi gerekir. |
+| Servis yalnızca `127.0.0.1` / `::1` dinliyor | Dışarıdan bu yolla ulaşılması beklenmez. |
+
+**Saldırının işlemesi için birlikte gerekenler:** yamasız çekirdek, **global IPv6 adresi** ve dışarıdan ulaşabilen IPv6 parçaları, bağlantı takibi kullanan kurallar (`ct state` / `conntrack`), IPv6'da dinleyen ve yalnızca firewall'a güvenen bir servis.
+
+Okunan kaynaklarda yalnızca **UDP** örneği gösteriliyor; çalışan bir TCP örneği doğrulanmadı. 4 Aralık 2026 itibarıyla bilinen bir gerçek saldırı veya herkese açık exploit bildirilmemişti.
+
+```bash
+ip -6 addr show scope global     # global IPv6 var mı?
+sudo ss -6 -tulpn                # IPv6'da hangi servisler dinliyor?
+sudo nft list ruleset | grep -E "ct state|conntrack"
+uname -r                         # çekirdek sürümü
+```
 
 ## Seviye 2 · Arka plan: Netfilter, conntrack, IPv6 parçaları
 
@@ -103,7 +128,7 @@ Etki **yalnızca IPv6** içindir. IPv4 trafiği ve IPv6'sı kapalı sistemler bu
 
 3. **Kontrol et:** [`kontrol.sh`](kontrol.sh) bu makinedeki durumu salt okunur şekilde gösterir.
 
-> **Bu makine:** Kali çekirdeği `7.0.12+kali-amd64`. 7.0 dalı yukarıdaki düzeltme listesinde yok. Kali'nin yamayı geri taşıyıp taşımadığını `apt changelog` ile kontrol edin ya da güncel bir çekirdeğe geçin.
+> **Bu makine:** Kali çekirdeği `7.0.12+kali-amd64`. 7.0 dalı yukarıdaki düzeltme listesinde yok. Kontrol anında **global IPv6 adresi yoktu**; bu durumda internetten bu yolla saldırı beklenmez, IPv6 veren bir ağda durum değişir. Kali'nin yamayı geri taşıyıp taşımadığını `apt changelog` ile kontrol edin ya da güncel bir çekirdeğe geçin.
 
 ## Kaynaklar
 

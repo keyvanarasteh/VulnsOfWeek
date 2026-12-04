@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AES ve RSA · VulnsOfWeek</title><style>
+:root{--bg:#0b0d12;--card:#12151d;--line:#232938;--ink:#eef1f7;--mute:#8a93a8;--ok:#3ddc97;--bad:#ff5d73;--warn:#ffc857;--a:#6ea8ff;--b:#c58bff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif;padding:0 20px 60px}
+main{max-width:980px;margin:0 auto}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:18px 0;align-items:center}
+nav a,button{background:var(--card);color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
+nav a:hover,button:hover{color:var(--ink);border-color:#3a4360}
+nav a[aria-current],button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+#pause{margin-left:auto}
+header{padding:34px 0 10px}
+h1{font-size:clamp(30px,5.4vw,56px);line-height:1.05;letter-spacing:-.03em}
+h1 em{font-style:normal;color:var(--accent)}
+header p{color:var(--mute);max-width:640px;margin-top:14px;font-size:18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin-top:22px}
+h2{font-size:21px;letter-spacing:-.01em;display:flex;gap:12px;align-items:center}
+h2 i{font-style:normal;font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:99px;width:26px;height:26px;display:grid;place-items:center;flex:none}
+.sub{color:var(--mute);margin:6px 0 16px;font-size:14.5px}
+svg,canvas{display:block;width:100%;height:auto}
+svg text{fill:var(--ink);font-family:inherit}
+svg .m{fill:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.say{border-left:3px solid var(--accent);padding:8px 14px;margin-top:14px;min-height:62px;font-size:15px}
+input[type=range]{flex:1;min-width:200px;accent-color:var(--accent)}
+.mono{font-family:ui-monospace,"JetBrains Mono",monospace}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.tile{border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.tile b{display:block;font-size:17px;margin-top:8px}
+.tile span{color:var(--mute);font-size:13.5px;display:block}
+footer{color:var(--mute);font-size:13px;margin-top:28px}
+footer a{color:var(--a)}
+@media(max-width:600px){body{padding:0 12px 40px}section{padding:18px 14px}}
+h2+.grid{margin-top:16px}
+@media(max-width:600px){section{overflow-x:auto}section>svg[viewBox^="0 0 900"]{width:620px;max-width:none}}
+:root{--accent:#4fd1e0}
+</style></head><body><main><nav><a href="../01-rsa-2048-ve-claude-iddiasi/infografik.html">01 · RSA kırıldı mı?</a><a href="../02-post-quantum-sifreleme/infografik.html">02 · Post-quantum</a><a href="../03-linux-netfilter-ipv6-bypass/infografik.html">03 · IPv6 bypass</a><a href="../04-aes-ve-rsa-simetrik-asimetrik/infografik.html" aria-current="page">04 · AES ve RSA</a><button id="pause" type="button"></button></nav>
+<script>
+const $=s=>document.querySelector(s), NS="http://www.w3.org/2000/svg";
+function S(tag,at={},p,txt){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;if(p)p.appendChild(e);return e}
+let paused=matchMedia("(prefers-reduced-motion: reduce)").matches, T=0, last=null;
+const anims=[];
+function loop(node,fn){const a={fn,on:true};anims.push(a);new IntersectionObserver(es=>a.on=es[0].isIntersecting).observe(node);fn(0,0)}
+function frame(now){const dt=last==null?0:Math.min(.05,(now-last)/1000);last=now;if(!paused){T+=dt;for(const a of anims)if(a.on)a.fn(T,dt)}requestAnimationFrame(frame)}
+function seg(box,fn){const bs=[...box.querySelectorAll("button[data-v]")];const set=v=>{bs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));fn(v);for(const a of anims)a.fn(T,0)};bs.forEach(b=>b.onclick=()=>set(b.dataset.v));set(bs[0].dataset.v)}
+addEventListener("DOMContentLoaded",()=>{const p=$("#pause");const draw=()=>p.textContent=paused?"▶ oynat":"❚❚ durdur";p.onclick=()=>{paused=!paused;draw()};draw();requestAnimationFrame(frame)});
+</script>
+<header><h1>AES-2048<br><em>diye bir şey yok.</em></h1><p>AES 128, 192 veya 256 bit olur. 2048, RSA'nın sayısı. İkisi farklı oyun oynar.</p></header>
+<section><h2><i>1</i>Bir anahtar mı, iki anahtar mı?</h2><div class="row" id="s1"><button data-v="s">AES · simetrik</button><button data-v="a">RSA · asimetrik</button></div>
+<svg id="v1" viewBox="0 0 900 220" role="img" aria-label="Mesaj Ali'den Ayşe'ye kilitli kutuda gidiyor"></svg><div class="say" id="t1" aria-live="polite"></div></section>
+<section><h2><i>2</i>Gerçek güç: bit sayısı değil</h2><p class="sub">Üstte anahtar uzunluğu, altta sağladığı güvenlik. Kuantum düğmesine bas.</p>
+<div class="row" id="s2"><button data-v="c">Klasik dünya</button><button data-v="q">Kuantum dünyası</button></div>
+<svg id="v2" viewBox="0 0 900 250" role="img" aria-label="RSA-2048, AES-128 ve AES-256 güvenlik karşılaştırması"></svg><div class="say" id="t2" aria-live="polite"></div></section>
+<section><h2><i>3</i>HTTPS'te ikisi birlikte</h2><p class="sub">Asimetrik tanışır, simetrik taşır.</p><svg id="v3" viewBox="0 0 900 190" role="img" aria-label="TLS el sıkışmasının üç adımı"></svg></section>
+<section><h2><i>4</i>AES sağlam, yanlış kullanım değil</h2><p class="sub">Aynı resim, iki mod. Karıştırma temsilidir (gerçek AES değil), ama davranış aynıdır: ECB'de eşit bloklar eşit çıkar.</p>
+<div class="grid"><div class="tile"><canvas id="c0" width="48" height="48"></canvas><b>Açık resim</b></div><div class="tile"><canvas id="c1" width="48" height="48"></canvas><b>ECB</b><span>desen sızar</span></div><div class="tile"><canvas id="c2" width="48" height="48"></canvas><b>CTR / GCM mantığı</b><span>her blok farklı: gürültü</span></div></div></section>
+<script>
+// 1
+{const s=$("#v1");const who=(x,n)=>{S("circle",{cx:x,cy:80,r:38,fill:"#1b2030",stroke:"var(--line)","stroke-width":3},s);S("text",{x,y:86,"text-anchor":"middle","font-weight":700},s,n)};who(80,"Ali");who(820,"Ayşe");
+const k1=S("text",{x:80,y:165,"text-anchor":"middle","font-size":15},s),k2=S("text",{x:820,y:165,"text-anchor":"middle","font-size":15},s),k3=S("text",{x:820,y:190,"text-anchor":"middle","font-size":15},s);
+const box=S("g",{},s);const br=S("rect",{x:-45,y:-28,width:90,height:56,rx:12,"stroke-width":3,fill:"#1b2030"},box);const bt=S("text",{y:8,"text-anchor":"middle","font-size":24},box);
+let m="s";seg($("#s1"),v=>{m=v;k1.textContent=v==="s"?"🔑 aynı anahtar":"🔓 Ayşe'nin AÇIK anahtarı";k2.textContent=v==="s"?"🔑 aynı anahtar":"🗝️ GİZLİ anahtar";k3.textContent=v==="s"?"":"yalnızca Ayşe'de";br.setAttribute("stroke",v==="s"?"var(--a)":"var(--b)");
+$("#t1").textContent=v==="s"?"Hızlı, büyük veri için ideal. Sorun: anahtarı karşıya güvenle nasıl vereceksin?":"Herkes açık anahtarla kilitler, yalnızca gizli anahtar açar. Yavaş: kimlik ve anahtar işleri için."});
+loop(s,t=>{const k=(t%4)/4,x=165+Math.max(0,Math.min(1,(k-.15)/.65))*570;box.setAttribute("transform",`translate(${x} ${80-Math.sin((x-165)/570*Math.PI)*28})`);bt.textContent=k<.12||k>.85?"✉️":"🔒"})}
+// 2
+{const s=$("#v2"),D=[["RSA-2048",2048,112,0],["AES-128",128,128,64],["AES-256",256,256,128]],W=600,rows=D.map((d,i)=>{const y=20+i*78;S("text",{x:20,y:y+28,"font-weight":700},s,d[0]);
+S("rect",{x:150,y,width:d[1]/2048*W,height:10,rx:5,fill:"var(--mute)"},s);S("text",{x:160+d[1]/2048*W,y:y+10,class:"m","font-size":12},s,d[1]+" bit anahtar");
+const r=S("rect",{x:150,y:y+20,height:28,rx:8},s),t=S("text",{y:y+40,"font-weight":700,"font-size":14},s);return{r,t,cur:0,goal:0,d}});
+let q=false;seg($("#s2"),v=>{q=v==="q";rows.forEach(o=>{o.goal=q?o.d[3]:o.d[2];if(paused)o.cur=o.goal});$("#t2").innerHTML=q?"<b>Shor</b> RSA'yı sıfırlar. <b>Grover</b> AES'i kabaca yarıya indirir: AES-256 ≈ 128 bit, hâlâ çok güçlü. (Kaba tahmin.)":"2048 bitlik RSA yalnızca ≈112 bit güvenlik verir. AES-128'den bile az."});
+loop(s,(t,dt)=>rows.forEach(o=>{o.cur+=(o.goal-o.cur)*Math.min(1,dt*5);const w=Math.max(4,o.cur/256*W);o.r.setAttribute("width",w);o.r.setAttribute("fill",o.goal===0?"var(--bad)":o.goal<100?"var(--warn)":"var(--ok)");o.t.setAttribute("x",160+w);o.t.textContent=o.goal===0?"kırılır":"≈"+Math.round(o.cur)+" bit güvenlik"}))}
+// 3
+{const s=$("#v3"),D=[["1 · Kimlik","RSA / ECDSA imzası","asimetrik","var(--b)"],["2 · Ortak sır","X25519 (+ ML-KEM)","asimetrik","var(--b)"],["3 · Veri","AES-GCM / ChaCha20","simetrik","var(--a)"]];
+const g=D.map((d,i)=>{const x=20+i*300;const r=S("rect",{x,y:20,width:260,height:110,rx:18,fill:"#1b2030","stroke-width":3},s);S("text",{x:x+130,y:55,"text-anchor":"middle","font-weight":800},s,d[0]);S("text",{x:x+130,y:83,"text-anchor":"middle"},s,d[1]);S("text",{x:x+130,y:108,"text-anchor":"middle",class:"m","font-size":13},s,d[2]);return r});
+const dots=[...Array(7)].map(()=>S("circle",{r:6,fill:"var(--a)",cy:165},s));S("line",{x1:20,y1:165,x2:880,y2:165,stroke:"var(--line)"},s);
+loop(s,t=>{const p=Math.floor(t%6/1.4),a=Math.min(2,p);g.forEach((r,i)=>r.setAttribute("stroke",i===a?D[i][3]:"var(--line)"));dots.forEach((d,i)=>{d.setAttribute("cx",20+((t*220+i*123)%860));d.style.opacity=a===2?1:0})})}
+// 4
+{const N=48,B=4,img=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x-23.5,body=x>=10&&x<38&&y>=22&&y<42,ring=y<22&&Math.abs(Math.hypot(dx,y-18)-10)<3.5||(y>=18&&y<22&&Math.abs(Math.abs(dx)-10)<3.5),hole=Math.hypot(dx,y-30)<3.5||(Math.abs(dx)<1.5&&y>=30&&y<37);img.push(hole?0:body||ring?1:0)}
+const hash=(a)=>{let h=2166136261;for(const v of a){h^=v+1;h=Math.imul(h,16777619)}return h>>>0};
+const paint=(id,f)=>{const c=$(id),x=c.getContext("2d"),d=x.createImageData(N,N);for(let i=0;i<N*N;i++){const [r,g,b]=f(i%N,i/N|0);d.data.set([r,g,b,255],i*4)}x.putImageData(d,0,0);c.style.imageRendering="pixelated"};
+const col=h=>[h&255,(h>>8)&255,(h>>16)&255];
+const block=(x,y)=>{const bx=x-x%B,by=y-y%B,a=[];for(let j=0;j<B;j++)for(let i=0;i<B;i++)a.push(img[(by+j)*N+bx+i]);return a};
+const draw=n=>{paint("#c0",(x,y)=>img[y*N+x]?[255,200,87]:[27,32,48]);paint("#c1",(x,y)=>col(hash([...block(x,y),(x%B)+(y%B)*B,7])));paint("#c2",(x,y)=>col(hash([img[y*N+x],x,y,n])))};draw(0);let last=0;
+loop($("#c2"),t=>{const n=t*3|0;if(n!==last){last=n;draw(n)}})}
+</script>
+<footer>Ayrıntı ve kaynaklar: <a href="README.md">README.md</a> · Bilgiler Aralık 2026 tarihli, MIT lisansı.</footer></main></body></html>

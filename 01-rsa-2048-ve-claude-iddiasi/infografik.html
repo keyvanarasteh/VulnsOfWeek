@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RSA kırıldı mı? · VulnsOfWeek</title><style>
+:root{--bg:#0b0d12;--card:#12151d;--line:#232938;--ink:#eef1f7;--mute:#8a93a8;--ok:#3ddc97;--bad:#ff5d73;--warn:#ffc857;--a:#6ea8ff;--b:#c58bff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif;padding:0 20px 60px}
+main{max-width:980px;margin:0 auto}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:18px 0;align-items:center}
+nav a,button{background:var(--card);color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
+nav a:hover,button:hover{color:var(--ink);border-color:#3a4360}
+nav a[aria-current],button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+#pause{margin-left:auto}
+header{padding:34px 0 10px}
+h1{font-size:clamp(30px,5.4vw,56px);line-height:1.05;letter-spacing:-.03em}
+h1 em{font-style:normal;color:var(--accent)}
+header p{color:var(--mute);max-width:640px;margin-top:14px;font-size:18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin-top:22px}
+h2{font-size:21px;letter-spacing:-.01em;display:flex;gap:12px;align-items:center}
+h2 i{font-style:normal;font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:99px;width:26px;height:26px;display:grid;place-items:center;flex:none}
+.sub{color:var(--mute);margin:6px 0 16px;font-size:14.5px}
+svg,canvas{display:block;width:100%;height:auto}
+svg text{fill:var(--ink);font-family:inherit}
+svg .m{fill:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.say{border-left:3px solid var(--accent);padding:8px 14px;margin-top:14px;min-height:62px;font-size:15px}
+input[type=range]{flex:1;min-width:200px;accent-color:var(--accent)}
+.mono{font-family:ui-monospace,"JetBrains Mono",monospace}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.tile{border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.tile b{display:block;font-size:17px;margin-top:8px}
+.tile span{color:var(--mute);font-size:13.5px;display:block}
+footer{color:var(--mute);font-size:13px;margin-top:28px}
+footer a{color:var(--a)}
+@media(max-width:600px){body{padding:0 12px 40px}section{padding:18px 14px}}
+h2+.grid{margin-top:16px}
+@media(max-width:600px){section{overflow-x:auto}section>svg[viewBox^="0 0 900"]{width:620px;max-width:none}}
+:root{--accent:#ff7a59}
+</style></head><body><main><nav><a href="../01-rsa-2048-ve-claude-iddiasi/infografik.html" aria-current="page">01 · RSA kırıldı mı?</a><a href="../02-post-quantum-sifreleme/infografik.html">02 · Post-quantum</a><a href="../03-linux-netfilter-ipv6-bypass/infografik.html">03 · IPv6 bypass</a><a href="../04-aes-ve-rsa-simetrik-asimetrik/infografik.html">04 · AES ve RSA</a><button id="pause" type="button"></button></nav>
+<script>
+const $=s=>document.querySelector(s), NS="http://www.w3.org/2000/svg";
+function S(tag,at={},p,txt){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;if(p)p.appendChild(e);return e}
+let paused=matchMedia("(prefers-reduced-motion: reduce)").matches, T=0, last=null;
+const anims=[];
+function loop(node,fn){const a={fn,on:true};anims.push(a);new IntersectionObserver(es=>a.on=es[0].isIntersecting).observe(node);fn(0,0)}
+function frame(now){const dt=last==null?0:Math.min(.05,(now-last)/1000);last=now;if(!paused){T+=dt;for(const a of anims)if(a.on)a.fn(T,dt)}requestAnimationFrame(frame)}
+function seg(box,fn){const bs=[...box.querySelectorAll("button[data-v]")];const set=v=>{bs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));fn(v);for(const a of anims)a.fn(T,0)};bs.forEach(b=>b.onclick=()=>set(b.dataset.v));set(bs[0].dataset.v)}
+addEventListener("DOMContentLoaded",()=>{const p=$("#pause");const draw=()=>p.textContent=paused?"▶ oynat":"❚❚ durdur";p.onclick=()=>{paused=!paused;draw()};draw();requestAnimationFrame(frame)});
+</script>
+<header><h1>RSA kırıldı mı?<br><em>Hayır.</em></h1><p>Başlık “internetin şifresi” diyor. Saldırının hedefi aslında başka bir kapı, o kapı da hâlâ kapalı.</p></header>
+<section><h2><i>1</i>Başlık ve gerçek</h2><p class="sub">Işın nereye gidiyor? İki görünümü karşılaştır.</p>
+<div class="row" id="s1"><button data-v="h">Başlığın anlattığı</button><button data-v="r">Gerçekte olan</button></div>
+<svg id="v1" viewBox="0 0 900 280" role="img" aria-label="Üç kilit: RSA, eliptik eğri ve kafes. Saldırı ışını seçilen görünüme göre hedef değiştirir."></svg><div class="say" id="t1" aria-live="polite"></div></section>
+<section><h2><i>2</i>RSA: çarpmak kolay, geri dönmek zor</h2><p class="sub">İki asal sayı çarpışıp <span class="mono">n</span> olur. Geri ayırmak için sayı büyüdükçe iş patlar.</p>
+<svg id="v2" viewBox="0 0 900 170" role="img" aria-label="İki asal sayı birleşip n sayısını oluşturuyor"></svg>
+<div class="row"><label for="bits">Anahtar: <b id="bl"></b></label><input id="bits" type="range" min="0" max="4" value="3"></div><div class="say" id="t2" aria-live="polite"></div></section>
+<section><h2><i>3</i>RSA-2048 hayatımızın neresinde?</h2><p class="sub">Bir noktaya dokun.</p><div class="row" id="s3"></div>
+<svg id="v3" viewBox="0 0 900 330" role="img" aria-label="Ortada RSA-2048, çevresinde kullanım yerleri"></svg><div class="say" id="t3" aria-live="polite"></div></section>
+<section><h2><i>4</i>Yeni saldırı neden “galaktik”?</h2><p class="sub">Asıl hedef: ML-KEM ve ML-DSA'nın dayandığı yapılı kafesler. Aşağıda işlem sayısının üssü ölçekli çizildi.</p>
+<svg id="v4" viewBox="0 0 900 230" role="img" aria-label="2 üzeri 128 ile 2 üzeri 1000 karşılaştırması"></svg>
+<div class="say">Çubuk uzunluğu yalnızca <b>üssü</b> gösterir; kaba bir karşılaştırmayla fark 2<sup>872</sup> kat ve üzeri. Saldırı teorik olarak ilginç, pratikte kullanılamaz.</div></section>
+<script>
+// 1
+{const s=$("#v1"),X=[150,450,750],N=["RSA-2048","Eliptik eğri","Yapılı kafes"],U=["HTTPS imzası, SSH, VPN","X25519: WhatsApp, TLS","ML-KEM / ML-DSA"];
+const beam=S("path",{fill:"none",stroke:"var(--bad)","stroke-width":3,"stroke-dasharray":"10 8"},s);
+S("circle",{cx:450,cy:26,r:16,fill:"var(--bad)"},s);S("text",{x:478,y:31,class:"m","font-size":13},s,"saldırı");
+const locks=X.map((x,i)=>{const g=S("g",{},s);const sh=S("path",{d:`M${x-26} 150v-22a26 26 0 0 1 52 0v22`,fill:"none",stroke:"var(--mute)","stroke-width":10},g);
+const body=S("rect",{x:x-46,y:146,width:92,height:72,rx:14,fill:"#1b2030",stroke:"var(--ok)","stroke-width":3},g);S("circle",{cx:x,cy:180,r:8,fill:"var(--ink)"},g);
+const crack=S("path",{d:`M${x-8} 146l14 20l-18 16l20 16l-10 20`,fill:"none",stroke:"var(--bad)","stroke-width":3},g);
+S("text",{x,y:244,"text-anchor":"middle","font-weight":700},s,N[i]);S("text",{x,y:264,"text-anchor":"middle",class:"m","font-size":12.5},s,U[i]);return{g,sh,body,crack,x}});
+let mode="h";
+seg($("#s1"),v=>{mode=v;const t=v==="h"?0:2;beam.setAttribute("d",`M450 40 Q${(450+X[t])/2} 40 ${X[t]} 112`);
+locks.forEach((l,i)=>{const hit=i===t;l.crack.style.opacity=hit&&v==="h"?1:0;l.body.setAttribute("stroke",hit?(v==="h"?"var(--bad)":"var(--warn)"):"var(--ok)")});
+$("#t1").innerHTML=v==="h"?"“Claude interneti koruyan şifreyi kırdı.” RSA çatlamış gibi anlatılıyor. <b>Bu olmadı.</b>":"Teorik kuantum saldırısı <b>kafeslere</b> dokunuyor. RSA makalelerde yok; kafes kilidi de pratikte açılmadı."});
+loop(s,t=>{beam.setAttribute("stroke-dashoffset",-t*40);locks.forEach((l,i)=>{const shake=(mode==="h"&&i===0)||(mode==="r"&&i===2);l.g.setAttribute("transform",shake?`translate(${Math.sin(t*28)*(Math.sin(t*2)>.6?4:0)} 0)`:"")})})}
+// 2
+{const s=$("#v2");const mk=(txt,c,w)=>{const g=S("g",{},s);S("rect",{x:-w/2,y:-30,width:w,height:60,rx:16,fill:c},g);const t=S("text",{y:8,"text-anchor":"middle","font-size":22,"font-weight":800},g,txt);t.style.fill="#0b0d12";return g};
+const p=mk("61","var(--a)",90),q=mk("53","var(--b)",90),n=mk("n = 3233","var(--warn)",170),cap=S("text",{x:450,y:155,"text-anchor":"middle",class:"m","font-size":14},s);
+loop(s,t=>{const k=(t%5)/5,e=Math.min(1,k*2.2);p.setAttribute("transform",`translate(${150+300*e} 80)`);q.setAttribute("transform",`translate(${750-300*e} 80)`);
+const m=k>.45;p.style.opacity=q.style.opacity=m?0:1;n.style.opacity=m?1:0;n.setAttribute("transform",`translate(450 ${80+(m?Math.sin(t*3)*3:0)})`);cap.textContent=m?"Çarpım herkese açık. p ve q gizli.":"p × q"});
+const B=[["64 bit","Dizüstünde saniyeden kısa."],["512 bit","1999'da kırıldı; bugün kiralık bulutta saatler."],["829 bit","RSA-250: bilinen klasik rekor (2020), binlerce çekirdek-yılı."],["2048 bit","Klasik bilgisayarla pratikte imkânsız. ≈112 bit güvenlik."],["4096 bit","Daha güçlü, daha yavaş. Kuantuma (Shor) karşı o da yetmez."]];
+const r=$("#bits"),up=()=>{$("#bl").textContent=B[r.value][0];$("#t2").textContent=B[r.value][1]};r.oninput=up;up()}
+// 3
+{const s=$("#v3"),U=[["HTTPS","Sertifika imzası: sitenin kimliği. Oturum anahtarı RSA ile değil X25519 ile kurulur.",1],["SSH","ssh-rsa / rsa-sha2 anahtarları. Yeni kurulumlarda çoğunlukla Ed25519.",1],["VPN","pfSense'te oluşturduğumuz CA ve sertifikalar çoğunlukla RSA-2048.",1],["Telegram","İlk anahtar kurulumunda sunucunun RSA-2048 anahtarı + DH-2048.",1],["WhatsApp","Mesaj şifrelemesinde RSA YOK: Curve25519 + AES-256.",0],["e-posta","PGP/GPG ve S/MIME anahtarları.",1],["kod imzası","Paketler, sürücüler, Secure Boot.",1],["e-imza","Akıllı kartlar ve banka kartları.",1]];
+const C=[450,165],pos=U.map((_,i)=>{const a=i/U.length*Math.PI*2-Math.PI/2;return[C[0]+Math.cos(a)*300,C[1]+Math.sin(a)*125]});
+const lines=pos.map((p,i)=>S("line",{x1:C[0],y1:C[1],x2:p[0],y2:p[1],stroke:U[i][2]?"var(--line)":"var(--bad)","stroke-width":2,"stroke-dasharray":U[i][2]?"":"3 9"},s));
+const dots=pos.map((p,i)=>U[i][2]?S("circle",{r:5,fill:"var(--accent)"},s):null);
+S("circle",{cx:C[0],cy:C[1],r:62,fill:"#1b2030",stroke:"var(--accent)","stroke-width":3},s);S("text",{x:C[0],y:C[1]+6,"text-anchor":"middle","font-weight":800},s,"RSA-2048");
+const nodes=pos.map((p,i)=>{const g=S("g",{style:"cursor:pointer"},s);const r=S("rect",{x:p[0]-56,y:p[1]-19,width:112,height:38,rx:19,fill:"#1b2030",stroke:"var(--line)","stroke-width":2},g);S("text",{x:p[0],y:p[1]+5,"text-anchor":"middle","font-size":14},g,U[i][0]);g.onclick=()=>$(`#s3 [data-v="${i}"]`).click();return r});
+$("#s3").innerHTML=U.map((u,i)=>`<button data-v="${i}">${u[0]}</button>`).join("");
+seg($("#s3"),v=>{nodes.forEach((n,i)=>n.setAttribute("stroke",i==v?(U[i][2]?"var(--accent)":"var(--bad)"):"var(--line)"));$("#t3").innerHTML=`<b>${U[v][0]}:</b> ${U[v][1]}`});
+loop(s,t=>dots.forEach((d,i)=>{if(!d)return;const k=(t*.45+i*.13)%1;d.setAttribute("cx",C[0]+(pos[i][0]-C[0])*k);d.setAttribute("cy",C[1]+(pos[i][1]-C[1])*k)}))}
+// 4
+{const s=$("#v4");S("text",{x:20,y:30,"font-size":14},s,"ML-KEM-512 hedef güvenlik düzeyi (AES-128 sınıfı) ≈ 2^128");const a=S("rect",{x:20,y:44,height:34,rx:8,fill:"var(--ok)"},s);
+S("text",{x:20,y:126,"font-size":14},s,"Yeni algoritma, en küçük parametrede: 2^1000'den çok fazla (CIRG)");const b=S("rect",{x:20,y:140,height:34,rx:8,fill:"var(--bad)"},s);
+const al=S("text",{y:68,"font-weight":700},s,"2^128"),bl=S("text",{y:164,"font-weight":700},s,"2^1000+ →");
+loop(s,t=>{const k=Math.min(1,(t%6)/3.5);a.setAttribute("width",760*Math.min(k,.128));b.setAttribute("width",760*k);al.setAttribute("x",30+760*Math.min(k,.128));bl.setAttribute("x",Math.min(790,30+760*k))});
+S("text",{x:20,y:215,class:"m","font-size":13},s,"Ölçek: 1000 birim üs = tam genişlik")}
+</script>
+<footer>Ayrıntı ve kaynaklar: <a href="README.md">README.md</a> · Bilgiler Aralık 2026 tarihli, MIT lisansı.</footer></main></body></html>

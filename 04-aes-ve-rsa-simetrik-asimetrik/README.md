@@ -1,5 +1,9 @@
 # 04 · "AES-2048" var mı? AES ve RSA, simetrik ve asimetrik şifreleme
 
+**▶ [Hareketli infografik](infografik.html)** (GitHub kodu gösterir; repoyu indirip tarayıcıda açın)
+
+![04 infografik önizlemesi](../docs/media/04.png)
+
 > **Kısa cevap:** **AES-2048 diye bir şey yok.** AES anahtarı yalnızca **128, 192 veya 256 bit** olabilir. "2048" sayısı **RSA-2048**'den geliyor. AES ile RSA farklı türden şifreler ve bit uzunlukları doğrudan karşılaştırılamaz: **RSA-2048 ≈ 112 bit** güvenlik sağlar, yani **AES-128'den bile biraz zayıftır**.
 
 ---

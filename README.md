@@ -19,6 +19,21 @@ Her konu basitten zora dört seviyede anlatılır.
 | [03](03-linux-netfilter-ipv6-bypass/) | **Linux Netfilter IPv6 firewall atlatma (CVE-2026-139281)** | Kritik (9.1). Linux tabanlı firewall'lar, Docker/Kubernetes, OpenWrt etkilenir. pfSense ve OPNsense (FreeBSD + pf) etkilenmez. Çözüm: çekirdek güncellemesi. |
 | [04](04-aes-ve-rsa-simetrik-asimetrik/) | **"AES-2048" var mı? AES ve RSA** | Yok. AES yalnızca 128/192/256 bit. RSA-2048 ≈ 112 bit güvenlik, AES-128'den zayıf. Kuantum RSA'yı kırar, AES-256'yı yalnızca yarıya indirir. |
 
+## İnfografikler
+
+Tek dosyalık, internetsiz çalışan hareketli HTML sayfaları. Repoyu indirip tarayıcıda açın.
+
+<table>
+<tr>
+<td width="50%"><a href="01-rsa-2048-ve-claude-iddiasi/infografik.html"><img src="docs/media/01.png" alt="01 numaralı infografik"></a><br><b>01 · RSA kırıldı mı?</b></td>
+<td width="50%"><a href="02-post-quantum-sifreleme/infografik.html"><img src="docs/media/02.png" alt="02 numaralı infografik"></a><br><b>02 · Post-quantum</b></td>
+</tr>
+<tr>
+<td width="50%"><a href="03-linux-netfilter-ipv6-bypass/infografik.html"><img src="docs/media/03.png" alt="03 numaralı infografik"></a><br><b>03 · IPv6 bypass</b></td>
+<td width="50%"><a href="04-aes-ve-rsa-simetrik-asimetrik/infografik.html"><img src="docs/media/04.png" alt="04 numaralı infografik"></a><br><b>04 · AES ve RSA</b></td>
+</tr>
+</table>
+
 ## Seviyeler
 
 1. **Ne oldu?** Haber başlığı ve gerçek

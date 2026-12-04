@@ -1,5 +1,9 @@
 # 02 · Post-quantum (kuantum sonrası) şifreleme
 
+**▶ [Hareketli infografik](infografik.html)** (GitHub kodu gösterir; repoyu indirip tarayıcıda açın)
+
+![02 infografik önizlemesi](../docs/media/02.png)
+
 > **Kısa cevap:** Mesajlaşmada kuantum sonrası korumayı herkese açık belgeleriyle gösteren iki büyük uygulama var: **Signal** (PQXDH + SPQR "Triple Ratchet") ve **Apple iMessage** (PQ3). **WhatsApp** ve **Telegram** için kullanıcılara ulaşmış, belgelenmiş bir PQ mesaj şifrelemesi yok (Aralık 2026). HTTPS ve SSH tarafında ise hibrit PQ anahtar değişimi zaten varsayılan hâle geldi.
 
 ---
